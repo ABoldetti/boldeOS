@@ -13,47 +13,24 @@ cp -avf "/ctx/system_files"/. /
 # https://mirrors.rpmfusion.org/mirrorlist?path=free/fedora/updates/43/x86_64/repoview/index.html&protocol=https&redirect=1
 
 
-dnf5 install -y \
-	plasma-desktop \
-	plasma-login-manager \
-	kitty \
-	dolphin \
-	plasma-nm \
-	plasma-pa \
-    okular \
-    vlc \
-    flatpak \
-    git \
-    toolbox \
-    zsh \
-    firefox \
-    fastfetch \
-    plasma-workspace \
-    kf6-kirigami \
-    kf6-krunner \
-    kf6-kcmutils \
-    kf6-qqc2-desktop-style \
-    qt6-qt5compat \
-    qt6-qtdeclarative \
-    breeze-gtk \
-    plasma-breeze \
-    power-profiles-daemon \
-    glibc-langpack-en \
-	pciutils \
-    pipewire \
-    pipewire-alsa \
-    pipewire-pulseaudio \
-    pipewire-utils \
-    wireplumber \
-    alsa-ucm \
-    alsa-utils \
-    alsa-sof-firmware \
-    linux-firmware \
-	plasma-milou \
-    kf6-krunner \
-	kde-connect \
-	upower \
-	--setopt=install_weak_deps=False
+dnf5 install -y --setopt=install_weak_deps=False \
+    # Core Plasma & Session
+    plasma-desktop plasma-workspace plasma-login-manager \
+    kscreen libkscreen plasma-nm plasma-pa plasma-milou kf6-krunner \
+    # KF6 & Qt6 Libraries
+    kf6-kitemmodels kf6-kirigami kf6-kcmutils kf6-qqc2-desktop-style \
+    qt6-qt5compat qt6-qtdeclarative \
+    # Theming
+    plasma-breeze breeze-gtk \
+    # Audio Stack
+    pipewire pipewire-alsa pipewire-pulseaudio pipewire-utils \
+    wireplumber alsa-ucm alsa-utils alsa-sof-firmware \
+    # Hardware, Power & System
+    linux-firmware power-profiles-daemon upower pciutils glibc-langpack-en \
+    # User Applications
+    dolphin kitty firefox okular vlc kde-connect \
+    # CLI & Dev Tools
+    zsh git flatpak toolbox fastfetch
 
 # Use a COPR Example:
 rpm --import https://packages.microsoft.com/keys/microsoft.asc
