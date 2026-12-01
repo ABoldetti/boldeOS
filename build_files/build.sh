@@ -13,24 +13,64 @@ cp -avf "/ctx/system_files"/. /
 # https://mirrors.rpmfusion.org/mirrorlist?path=free/fedora/updates/43/x86_64/repoview/index.html&protocol=https&redirect=1
 
 
-dnf5 install -y --setopt=install_weak_deps=False \
+packages=(
     # Core Plasma & Session
-    plasma-desktop plasma-workspace plasma-login-manager \
-    kscreen libkscreen plasma-nm plasma-pa plasma-milou kf6-krunner \
+    plasma-desktop
+    plasma-workspace
+    plasma-login-manager
+    kscreen
+    libkscreen
+    plasma-nm
+    plasma-pa
+    plasma-milou
+    kf6-krunner
+
     # KF6 & Qt6 Libraries
-    kf6-kitemmodels kf6-kirigami kf6-kcmutils kf6-qqc2-desktop-style \
-    qt6-qt5compat qt6-qtdeclarative \
+    kf6-kitemmodels
+    kf6-kirigami
+    kf6-kcmutils
+    kf6-qqc2-desktop-style
+    qt6-qt5compat
+    qt6-qtdeclarative
+
     # Theming
-    plasma-breeze breeze-gtk \
+    plasma-breeze
+    breeze-gtk
+
     # Audio Stack
-    pipewire pipewire-alsa pipewire-pulseaudio pipewire-utils \
-    wireplumber alsa-ucm alsa-utils alsa-sof-firmware \
+    pipewire
+    pipewire-alsa
+    pipewire-pulseaudio
+    pipewire-utils
+    wireplumber
+    alsa-ucm
+    alsa-utils
+    alsa-sof-firmware
+
     # Hardware, Power & System
-    linux-firmware power-profiles-daemon upower pciutils glibc-langpack-en \
+    linux-firmware
+    power-profiles-daemon
+    upower
+    pciutils
+    glibc-langpack-en
+
     # User Applications
-    dolphin kitty firefox okular vlc kde-connect \
+    dolphin
+    kitty
+    firefox
+    okular
+    vlc
+    kde-connect
+
     # CLI & Dev Tools
-    zsh git flatpak toolbox fastfetch
+    zsh
+    git
+    flatpak
+    toolbox
+    fastfetch
+)
+
+dnf5 install -y --setopt=install_weak_deps=False "${packages[@]}"
 
 # Use a COPR Example:
 rpm --import https://packages.microsoft.com/keys/microsoft.asc
