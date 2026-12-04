@@ -9,10 +9,21 @@ FROM ghcr.io/ublue-os/akmods-nvidia-lts:main-${FEDORA_VERSION} AS akmods
 FROM quay.io/fedora/fedora-bootc:${FEDORA_VERSION}
 
 RUN --mount=type=bind,from=akmods,src=/rpms,dst=/tmp/akmods-rpms \
-    mkdir -p /var/cache/rpms/ublue-os && \
-    cp -r /tmp/akmods-rpms/* /var/cache/rpms/ && \
-    /var/cache/rpms/ublue-os/nvidia-install.sh && \
-    rm -rf /var/cache/rpms
+    set -euxo pipefail && \
+    dnf5 install -y /tmp/akmods-rpms/ublue-os/ublue-os-nvidia-addons-*.rpm && \
+    KERNEL_VERSION="$(rpm -q --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}' kernel)" && \
+    dnf5 install -y \
+        --enablerepo='*nvidia*' \
+        --enablerepo='*negativo17*' \
+        /tmp/akmods-rpms/kmods/kmod-nvidia-${KERNEL_VERSION}-*.rpm \
+        nvidia-driver \
+        nvidia-driver-cuda \
+        nvidia-settings \
+        nvidia-container-toolkit && \
+    if [ -f /usr/share/selinux/packages/nvidia-container.pp ]; then \
+        semodule --verbose --install /usr/share/selinux/packages/nvidia-container.pp; \
+    fi
+
 
 
 
