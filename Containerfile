@@ -3,8 +3,25 @@ FROM scratch AS ctx
 COPY build_files /
 COPY system_files /system_files
 
-# 2. Your minimal fedora-bootc base
-FROM quay.io/fedora/fedora-bootc:latest
+ARG FEDORA_VERSION=45
+
+FROM ghcr.io/ublue-os/akmods-nvidia-lts:main-${FEDORA_VERSION} AS akmods
+FROM quay.io/fedora/fedora-bootc:${FEDORA_VERSION}
+
+RUN --mount=type=bind,from=akmods,src=/rpms,dst=/tmp/akmods-rpms \
+    dnf5 install -y /tmp/akmods-rpms/ublue-os/ublue-os-nvidia-addons-*.rpm && \
+    sed -i '0,/enabled=0/{s/enabled=0/enabled=1/}' /etc/yum.repos.d/negativo17-fedora-nvidia.repo && \
+    sed -i '0,/enabled=0/{s/enabled=0/enabled=1/}' /etc/yum.repos.d/nvidia-container-toolkit.repo && \
+    KERNEL_VERSION="$(rpm -q --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}' kernel)" && \
+    dnf5 install -y \
+        /tmp/akmods-rpms/kmods/kmod-nvidia-${KERNEL_VERSION}-*.rpm \
+        nvidia-driver \
+        nvidia-driver-cuda \
+        nvidia-settings \
+        nvidia-container-toolkit && \
+    sed -i 's@enabled=1@enabled=0@g' /etc/yum.repos.d/negativo17-fedora-nvidia.repo && \
+    sed -i 's@enabled=1@enabled=0@g' /etc/yum.repos.d/nvidia-container-toolkit.repo && \
+    semodule --verbose --install /usr/share/selinux/packages/nvidia-container.pp
 
 
 
