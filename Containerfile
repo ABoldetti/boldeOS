@@ -1,9 +1,9 @@
+ARG FEDORA_VERSION=45
+
 # Allow build scripts to be referenced without being copied into the final image
 FROM scratch AS ctx
 COPY build_files /
 COPY system_files /system_files
-
-ARG FEDORA_VERSION=45
 
 FROM ghcr.io/ublue-os/akmods-nvidia-lts:main-${FEDORA_VERSION} AS akmods
 FROM quay.io/fedora/fedora-bootc:${FEDORA_VERSION}
