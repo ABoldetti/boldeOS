@@ -10,12 +10,26 @@ FROM quay.io/fedora/fedora-bootc:${FEDORA_VERSION}
 
 RUN --mount=type=bind,from=akmods,src=/rpms,dst=/tmp/akmods-rpms \
     set -euxo pipefail && \
+    ls -la /tmp/akmods-rpms /tmp/akmods-rpms/ublue-os /tmp/akmods-rpms/kmods && \
     dnf5 install -y /tmp/akmods-rpms/ublue-os/ublue-os-nvidia-addons-*.rpm && \
-    KERNEL_VERSION="$(rpm -q --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}' kernel)" && \
+    KMOD_RPM="$(ls /tmp/akmods-rpms/kmods/kmod-nvidia-*.rpm | head -n 1)" && \
+    AKMODS_KERNEL="$(rpm -qp --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}' "${KMOD_RPM}" | sed -E 's/^[0-9]+://' || basename "${KMOD_RPM}" | sed -E 's/^kmod-nvidia-([0-9]+\.[0-9]+\.[0-9]+-[0-9]+\.[^-]+)-.*/\1/')" && \
+    CURRENT_KERNEL="$(rpm -q --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}' kernel)" && \
+    if [ "${CURRENT_KERNEL}" != "${AKMODS_KERNEL}" ]; then \
+        dnf5 install -y \
+            "kernel-${AKMODS_KERNEL}" \
+            "kernel-core-${AKMODS_KERNEL}" \
+            "kernel-modules-${AKMODS_KERNEL}" \
+            "kernel-modules-core-${AKMODS_KERNEL}" && \
+        dnf5 remove -y \
+            "kernel-${CURRENT_KERNEL}" \
+            "kernel-core-${CURRENT_KERNEL}" \
+            "kernel-modules-${CURRENT_KERNEL}" \
+            "kernel-modules-core-${CURRENT_KERNEL}"; \
+    fi && \
     dnf5 install -y \
         --enablerepo='*nvidia*' \
-        --enablerepo='*negativo17*' \
-        /tmp/akmods-rpms/kmods/kmod-nvidia-${KERNEL_VERSION}-*.rpm \
+        "${KMOD_RPM}" \
         nvidia-driver \
         nvidia-driver-cuda \
         nvidia-settings \
