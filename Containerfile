@@ -13,6 +13,7 @@ RUN --mount=type=bind,from=akmods,src=/rpms,dst=/tmp/akmods-rpms \
     dnf5 install -y /tmp/akmods-rpms/ublue-os/ublue-os-nvidia-addons-*.rpm && \
     KMOD_RPM="$(ls /tmp/akmods-rpms/kmods/kmod-nvidia-*.rpm | head -n 1)" && \
     AKMODS_KERNEL="$(basename "${KMOD_RPM}" | sed -E 's/^kmod-nvidia-([0-9]+\.[0-9]+\.[0-9]+-[0-9]+\.[^-]+)-.*/\1/')" && \
+    DRIVER_VERSION="$(basename "${KMOD_RPM}" | sed -E 's/^kmod-nvidia-[0-9]+\.[0-9]+\.[0-9]+-[0-9]+\.[^-]+-([0-9]+\.[0-9]+(\.[0-9]+)?).*/\1/')" && \
     CURRENT_KERNEL="$(rpm -q --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}' kernel-core)" && \
     if [ "${CURRENT_KERNEL}" != "${AKMODS_KERNEL}" ]; then \
         dnf5 install -y \
@@ -27,9 +28,12 @@ RUN --mount=type=bind,from=akmods,src=/rpms,dst=/tmp/akmods-rpms \
     dnf5 install -y \
         --enablerepo='*nvidia*' \
         "${KMOD_RPM}" \
-        nvidia-driver \
-        nvidia-driver-cuda \
-        nvidia-settings \
+        "nvidia-driver-*${DRIVER_VERSION}*" \
+        "nvidia-driver-cuda-*${DRIVER_VERSION}*" \
+        "nvidia-driver-libs-*${DRIVER_VERSION}*" \
+        "nvidia-driver-cuda-libs-*${DRIVER_VERSION}*" \
+        "nvidia-persistenced-*${DRIVER_VERSION}*" \
+        "nvidia-settings-*${DRIVER_VERSION}*" \
         nvidia-container-toolkit && \
     if [ -f /usr/share/selinux/packages/nvidia-container.pp ]; then \
         semodule --verbose --install /usr/share/selinux/packages/nvidia-container.pp; \
