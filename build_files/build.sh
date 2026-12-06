@@ -32,6 +32,13 @@ packages=(
     kf6-qqc2-desktop-style
     qt6-qt5compat
     qt6-qtdeclarative
+    
+    # Wifi Stack
+    NetworkManager-wifi
+    wpa_supplicant
+    wireless-regdb
+    plasma-nm
+    kf6-kwallet
 
     # Theming
     plasma-breeze
