@@ -11,34 +11,26 @@ FROM quay.io/fedora/fedora-bootc:${FEDORA_VERSION}
 RUN --mount=type=bind,from=akmods,src=/rpms,dst=/tmp/akmods-rpms \
     set -euxo pipefail && \
     dnf5 install -y /tmp/akmods-rpms/ublue-os/ublue-os-nvidia-addons-*.rpm && \
+    sed -i 's@enabled=0@enabled=1@g' /etc/yum.repos.d/nvidia-container-toolkit.repo /etc/yum.repos.d/negativo17-fedora-nvidia.repo 2>/dev/null || true && \
     KMOD_RPM="$(ls /tmp/akmods-rpms/kmods/kmod-nvidia-*.rpm | head -n 1)" && \
-    AKMODS_KERNEL="$(basename "${KMOD_RPM}" | sed -E 's/^kmod-nvidia-([0-9]+\.[0-9]+\.[0-9]+-[0-9]+\.[^-]+)-.*/\1/')" && \
-    DRIVER_VERSION="$(basename "${KMOD_RPM}" | sed -E 's/^kmod-nvidia-[0-9]+\.[0-9]+\.[0-9]+-[0-9]+\.[^-]+-([0-9]+\.[0-9]+(\.[0-9]+)?).*/\1/')" && \
+    AKMODS_KERNEL="$(rpm -qp --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}' "${KMOD_RPM}" | sed -E 's/^.*-([0-9]+\.[0-9]+\.[0-9]+-[0-9]+\.[^.]+)$/\1/')" && \
     CURRENT_KERNEL="$(rpm -q --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}' kernel-core)" && \
     if [ "${CURRENT_KERNEL}" != "${AKMODS_KERNEL}" ]; then \
-        dnf5 install -y \
-            "kernel-core-${AKMODS_KERNEL}" \
-            "kernel-modules-${AKMODS_KERNEL}" \
-            "kernel-modules-core-${AKMODS_KERNEL}" && \
+        dnf5 install -y --allowerasing \
+            "https://kojipkgs.fedoraproject.org/packages/kernel/$(echo ${AKMODS_KERNEL} | cut -d'-' -f1)/$(echo ${AKMODS_KERNEL} | cut -d'-' -f2 | sed 's/\.[^.]*$//')/$(uname -m)/kernel-core-${AKMODS_KERNEL}.rpm" \
+            "https://kojipkgs.fedoraproject.org/packages/kernel/$(echo ${AKMODS_KERNEL} | cut -d'-' -f1)/$(echo ${AKMODS_KERNEL} | cut -d'-' -f2 | sed 's/\.[^.]*$//')/$(uname -m)/kernel-modules-${AKMODS_KERNEL}.rpm" \
+            "https://kojipkgs.fedoraproject.org/packages/kernel/$(echo ${AKMODS_KERNEL} | cut -d'-' -f1)/$(echo ${AKMODS_KERNEL} | cut -d'-' -f2 | sed 's/\.[^.]*$//')/$(uname -m)/kernel-modules-core-${AKMODS_KERNEL}.rpm" && \
         dnf5 remove -y \
             "kernel-core-${CURRENT_KERNEL}" \
             "kernel-modules-${CURRENT_KERNEL}" \
             "kernel-modules-core-${CURRENT_KERNEL}"; \
     fi && \
     dnf5 install -y \
-        --enablerepo='*nvidia*' \
         "${KMOD_RPM}" \
-        "nvidia-driver-*${DRIVER_VERSION}*" \
-        "nvidia-driver-cuda-*${DRIVER_VERSION}*" \
-        "nvidia-driver-libs-*${DRIVER_VERSION}*" \
-        "nvidia-driver-cuda-libs-*${DRIVER_VERSION}*" \
-        "nvidia-persistenced-*${DRIVER_VERSION}*" \
-        "nvidia-settings-*${DRIVER_VERSION}*" \
+        nvidia-driver \
+        nvidia-driver-cuda \
         nvidia-container-toolkit && \
-    if [ -f /usr/share/selinux/packages/nvidia-container.pp ]; then \
-        semodule --verbose --install /usr/share/selinux/packages/nvidia-container.pp; \
-    fi
-
+    dnf5 versionlock add kernel kernel-core kernel-modules kernel-modules-core || true
 
 
 
