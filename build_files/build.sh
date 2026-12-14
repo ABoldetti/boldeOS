@@ -81,6 +81,7 @@ dnf5 install -y --setopt=install_weak_deps=False "${packages[@]}"
 
 # Use a COPR Example:
 rpm --import https://packages.microsoft.com/keys/microsoft.asc
+dnf5 install -y https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm
 
 # Add the VS Code repository
 cat << 'EOF' > /etc/yum.repos.d/vscode.repo
@@ -93,8 +94,10 @@ gpgkey=https://packages.microsoft.com/keys/microsoft.asc
 EOF
 
 dnf5 install -y code
+dnf5 install -y vlc vlc-plugins-all gstreamer1-plugins-bad-freeworld gstreamer1-plugins-ugly libavcodec-freeworld
 
 rm -f /etc/yum.repos.d/vscode.repo
+dnf5 remove -y rpmfusion-free-release
 
 #flatpak setup
 flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
